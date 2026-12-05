@@ -401,7 +401,6 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <!-- Mercado Pago -->
-<script src="https://sdk.mercadopago.com/js/v2"></script>
 </head>
 <body>
 
@@ -887,16 +886,9 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
           <span style="color:var(--pine)">Presentear por Cartão</span>
         </div>
         <span class="pay-badge">Crédito · Débito · Pix</span>
-        <div>
-          <div style="font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2);margin-bottom:.5rem">Escolha o valor</div>
-          <div class="amount-grid" id="amts"></div>
-        </div>
-        <div>
-          <div style="font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2);margin-bottom:.4rem">Ou outro valor</div>
-          <div class="custom-row"><span class="pfx">R$</span><input id="custom-val" type="number" placeholder="0,00" min="10" step="10" inputmode="decimal"></div>
-        </div>
-        <button class="btn btn-pay" id="btn-pay" disabled>Escolha um valor</button>
-        <p class="pay-note">🔒 Mercado Pago · O valor cai diretamente na conta do casal · Aceitamos Visa, Mastercard, Elo e mais.</p>
+        <p style="font-size:.72rem;color:var(--fg2);line-height:1.6;margin:0 0 1.2rem">Presenteie o casal com o valor que desejar. O link abre o ambiente seguro do Mercado Pago.</p>
+        <a href="https://link.mercadopago.com.br/luademelpeh" target="_blank" rel="noopener noreferrer" class="btn btn-pay" style="display:block;text-align:center;text-decoration:none">Presentear por Cartão</a>
+        <p class="pay-note">🔒 Mercado Pago · Aceitamos Visa, Mastercard, Elo e mais.</p>
       </div>
     </div>
   </div>
@@ -995,15 +987,6 @@ document.getElementById('tl').innerHTML=events.map((e,i)=>{
 const caps=['O Começo de Tudo','10 Anos Juntos','Família','Tarde Especial','Recordações','25 Anos','Viagem','Hoje e Sempre'];
 document.getElementById('gal').innerHTML=caps.map((c,i)=>`<div class="gal-item reveal" style="transition-delay:${i*.05}s;min-height:180px"><div class="gal-ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C8B59A" stroke-width="1.2" opacity=".4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>${c}</span></div></div>`).join('');
 
-const vals=[50,100,200,500];let sel=null;
-const fmt=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0}).format(v);
-const amtsEl=document.getElementById('amts'),payBtn=document.getElementById('btn-pay'),custEl=document.getElementById('custom-val');
-amtsEl.innerHTML=vals.map(v=>`<button class="amt" data-v="${v}">${fmt(v)}</button>`).join('');
-amtsEl.querySelectorAll('.amt').forEach(b=>{b.addEventListener('click',()=>{amtsEl.querySelectorAll('.amt').forEach(x=>x.classList.remove('on'));b.classList.add('on');sel=+b.dataset.v;custEl.value='';upd()})});
-custEl.addEventListener('input',()=>{amtsEl.querySelectorAll('.amt').forEach(x=>x.classList.remove('on'));sel=null;upd()});
-function getAmt(){if(custEl.value){const v=parseFloat(custEl.value);return isNaN(v)||v<=0?null:v}return sel}
-function upd(){const a=getAmt();payBtn.textContent=a?`Presentear ${fmt(a)} via cartão →`:'Escolha um valor';payBtn.disabled=!a}
-payBtn.addEventListener('click',async()=>{const a=getAmt();if(!a)return;payBtn.disabled=true;payBtn.textContent='Aguarde…';try{const fn=firebase.functions().httpsCallable('createPreference');const res=await fn({amount:a,name:'Presente',message:''});if(res.data&&res.data.init_point){window.open(res.data.init_point,'_blank');}else{alert('Erro ao gerar link.');}}catch(err){console.error(err);alert('Erro Mercado Pago. Tente novamente.');}finally{upd();}});
 
 document.getElementById('btn-copy').addEventListener('click',async function(){const k=document.getElementById('pix-display').textContent;try{await navigator.clipboard.writeText(k)}catch{}this.textContent='✓ Copiado!';this.classList.add('ok');setTimeout(()=>{this.textContent='Copiar';this.classList.remove('ok')},2500)});
 
