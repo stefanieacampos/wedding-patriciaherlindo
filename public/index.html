@@ -232,6 +232,61 @@ footer{background:#070F0A;color:var(--sage);padding:4rem max(1.5rem,env(safe-are
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* ── Mobile Responsive Fixes ─────────────────────────── */
+@media(max-width:600px){
+  /* Geral */
+  .section{padding-block:clamp(3rem,10vw,5rem)}
+  .wrap{padding-inline:1.1rem}
+
+  /* Hero */
+  .hero-tagline{font-size:.95rem;margin-top:-.5rem}
+
+  /* Seção Pinho — colapsa 2 colunas em 1 */
+  #pinho [style*="grid-template-columns:1fr 1fr"]{
+    grid-template-columns:1fr!important;
+    column-gap:0!important;
+    row-gap:0!important;
+  }
+  /* Esconde divisor vertical central */
+  #pinho [style*="position:absolute;left:50%"]{display:none!important}
+  /* Esconde marcadores circulares que ficam fora da tela */
+  #pinho [style*="position:absolute;top:39px"]{display:none!important}
+  /* Título sem quebra */
+  #pinho h2[style*="white-space:nowrap"]{white-space:normal!important;font-size:clamp(1.5rem,5.5vw,2.4rem)!important;text-align:center!important}
+  /* Items — alinha tudo à esquerda, borda inferior em todos */
+  #pinho [style*="text-align:right"]{text-align:left!important;border-right:none!important}
+  #pinho [style*="text-align:left;border-bottom"]{border-bottom:1px solid rgba(201,168,76,.22)!important}
+  #pinho [style*="text-align:right"] + div{border-bottom:1px solid rgba(201,168,76,.22)!important}
+  #pinho [style*="padding:27px"]{padding:1.4rem .4rem 1.5rem!important}
+  #pinho h3{font-size:1.3rem!important;text-align:left!important}
+  #pinho p{font-size:.88rem!important;line-height:1.6!important;margin-left:0!important;max-width:100%!important;text-align:left!important}
+
+  /* Frase "Um ano que ficou..." abaixo do grid */
+  #pinho [style*="font-size:1.6rem"]{font-size:1.05rem!important;padding-inline:0!important;text-align:center!important}
+
+  /* Celebration: título alinhado à esquerda por padrão — OK */
+
+  /* Mensagem - cartas */
+  .lv-tabs{flex-wrap:wrap!important;justify-content:flex-start!important;gap:5px!important;margin-top:1rem!important;margin-bottom:1rem!important}
+  .lv-tab{font-size:.5rem!important;padding:.32rem .65rem!important}
+  .lv-body{line-height:1.65!important;font-size:.82rem!important}
+  .lv-to{font-size:.95rem!important}
+  .lv-sign{font-size:1.2rem!important}
+  .lv-paper{padding:1.4rem 1.2rem!important}
+  .lv-nav{width:30px!important;height:30px!important;font-size:1.2rem!important;flex-shrink:0}
+  .lv-wrap{gap:.3rem!important}
+
+  /* Presentes */
+  .vak-top{padding-inline:0}
+  .pay-card{padding:1.5rem 1.2rem}
+  .pix-box{flex-direction:column}
+  .pix-val{word-break:break-all;font-size:.75rem}
+
+  /* RSVP */
+  .rsvp-form{padding-inline:.2rem}
+  .rf-row{gap:.7rem}
+}
+
 /* MENSAGEM DOS NOIVOS */
 #mensagem{background:linear-gradient(160deg,#FAF7F2 0%,#F4EDD8 55%,#EDE2C5 100%);position:relative}
 /* ── Mensagem – Pine-tree layout ───────────────────────── */
