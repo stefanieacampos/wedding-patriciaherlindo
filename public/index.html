@@ -231,23 +231,22 @@ footer{background:#070F0A;color:var(--sage);padding:4rem max(1.5rem,env(safe-are
 /* MENSAGEM DOS NOIVOS */
 #mensagem{background:linear-gradient(160deg,#FAF7F2 0%,#F4EDD8 55%,#EDE2C5 100%);position:relative}
 /* ── Mensagem – Pine-tree layout ───────────────────────── */
-.msg-tree-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1vw,9px);margin-top:clamp(1.6rem,3.5vw,2.8rem)}
-.msg-star{line-height:0;margin-bottom:.3rem;animation:starPulse 3.5s ease-in-out infinite}
-@keyframes starPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(201,168,76,.5))}50%{filter:drop-shadow(0 0 18px rgba(201,168,76,.95))}}
-.msg-tree-row{display:flex;justify-content:center;gap:clamp(5px,1.1vw,9px)}
-.msg-card{width:clamp(108px,24vw,190px);box-sizing:border-box;padding:clamp(1rem,2.2vw,1.5rem) clamp(.6rem,1.3vw,1rem) clamp(.85rem,1.8vw,1.2rem);background:#fff;border-top:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease);box-shadow:0 4px 20px rgba(45,74,56,.07);position:relative}
-.msg-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--pine),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
-.msg-card:hover{transform:translateY(-5px);box-shadow:0 12px 36px rgba(45,74,56,.14)}
-.msg-card:hover::after{transform:scaleX(1)}
-/* Deus — special apex card (mesma largura, visual diferenciado) */
-.msg-card-deus{background:linear-gradient(150deg,var(--pine-dp) 0%,var(--pine) 100%);border-top:4px solid var(--gold);box-shadow:0 6px 32px rgba(42,63,50,.28)}
-.msg-card-deus:hover{box-shadow:0 14px 48px rgba(42,63,50,.4)}
-.msg-card-deus .msg-card-title{color:var(--cream)}
-.msg-card-deus .msg-card-hint{color:rgba(245,240,232,.5)}
-.msg-card-icon{line-height:0}
-.msg-card-title{font-family:var(--font-d);font-size:clamp(.72rem,1.5vw,.9rem);font-weight:400;color:var(--pine-dk);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-.msg-card-hint{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-dk);opacity:.7;white-space:nowrap}
-.msg-card-memoriam{font-size:.5rem;letter-spacing:.08em;color:var(--gold-dk);opacity:.62;font-style:italic;font-family:var(--font-d);line-height:1;white-space:nowrap}
+/* ── Inline Letter Viewer ───────────────────────────────── */
+.lv-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:.7rem;scrollbar-width:none;margin-top:2rem;margin-bottom:1.4rem}
+.lv-tabs::-webkit-scrollbar{display:none}
+.lv-tab{flex-shrink:0;padding:.42rem .9rem;font-size:.55rem;letter-spacing:.13em;text-transform:uppercase;font-family:var(--font-b);border:1px solid var(--border);background:transparent;color:var(--fg2);cursor:pointer;border-radius:2px;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.lv-tab.active,.lv-tab:hover{background:var(--pine);color:var(--cream);border-color:var(--pine)}
+.lv-wrap{display:flex;align-items:center;gap:clamp(.5rem,2vw,1.2rem);margin-bottom:2rem}
+.lv-nav{flex-shrink:0;width:clamp(38px,5vw,50px);height:clamp(38px,5vw,50px);border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--pine);font-size:clamp(1.5rem,2.8vw,2.2rem);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s,border-color .2s;line-height:1;padding-bottom:2px}
+.lv-nav:hover{background:var(--pine);color:var(--cream);border-color:var(--pine)}
+.lv-nav:disabled{opacity:.22;pointer-events:none}
+.lv-paper{flex:1;background:#fff;padding:clamp(1.8rem,4vw,3rem) clamp(1.4rem,4vw,3rem);border-top:3px solid var(--gold);box-shadow:0 6px 40px rgba(45,74,56,.08);min-height:clamp(260px,32vw,380px);transition:opacity .2s;display:flex;flex-direction:column;justify-content:center}
+.lv-paper.fading{opacity:0}
+.lv-to{font-family:var(--font-d);font-size:clamp(1rem,2vw,1.3rem);color:var(--pine-dk);font-style:italic;margin-bottom:1rem}
+.lv-rule{width:36px;height:1px;background:var(--gold);margin:1rem 0}
+.lv-body{font-size:clamp(.82rem,1.5vw,.95rem);line-height:1.9;color:var(--fg);white-space:pre-line}
+.lv-sign{font-family:'Great Vibes',cursive;font-size:clamp(1.3rem,2.5vw,1.8rem);color:var(--pine);margin-top:1rem}
+@media(max-width:480px){.lv-nav{width:34px;height:34px;font-size:1.3rem}}
 /* Trunk */
 .msg-trunk{width:clamp(18px,3.5vw,28px);height:clamp(26px,5vw,40px);background:linear-gradient(to bottom,var(--pine),var(--pine-dk));border-radius:2px;box-shadow:0 4px 12px rgba(42,63,50,.2)}
 .msg-modal{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:1.5rem}
@@ -786,85 +785,23 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
         <span style="font-family:'Great Vibes',cursive;font-size:clamp(2.6rem,5.5vw,5rem);color:var(--gold-dk);display:block;line-height:1.1;margin-bottom:.5rem">Uma mensagem nossa</span>
         <span class="sec-label">Com amor</span>
         <h2 class="sec-title">Mensagem dos Noivos</h2>
-        <p style="color:var(--fg2);font-family:var(--font-d);font-style:italic;font-size:1.05rem;margin-top:.8rem">Escolha a quem é dirigida esta mensagem e clique para abri-la.</p>
+        <p style="color:var(--fg2);font-family:var(--font-d);font-style:italic;font-size:1.05rem;margin-top:.8rem">Navegue pelas cartas com as setas ou escolha diretamente acima.</p>
       </div>
     </div>
-    <div class="msg-tree-wrap reveal" style="transition-delay:.18s">
+    <!-- Tab selector -->
+    <div class="lv-tabs" id="lvTabs" role="tablist" aria-label="Selecionar carta"></div>
 
-      <!-- Estrela do topo -->
-      <div class="msg-star" aria-hidden="true">
-        <svg width="42" height="42" viewBox="0 0 50 50"><polygon points="25,2 30,18 47,18 34,27 39,44 25,34 11,44 16,27 3,18 20,18" fill="var(--gold)"/></svg>
+    <!-- Letter viewer -->
+    <div class="lv-wrap reveal" style="transition-delay:.18s">
+      <button class="lv-nav" id="lvPrev" aria-label="Carta anterior">&#8249;</button>
+      <div class="lv-paper" id="lvPaper" role="article">
+        <div class="lv-to" id="lvTo"></div>
+        <div class="lv-rule"></div>
+        <div class="lv-body" id="lvBody"></div>
+        <div class="lv-rule"></div>
+        <div class="lv-sign">Patricia &amp; Herlindo</div>
       </div>
-
-      <!-- Fileira 1 — A Deus -->
-      <div class="msg-tree-row">
-        <div class="msg-card msg-card-deus" onclick="openMsg('deus')" tabindex="0" role="button" aria-label="Abrir mensagem a Deus">
-          <div class="msg-card-icon"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="4" x2="18" y2="32"/><line x1="7" y1="13" x2="29" y2="13"/></svg></div>
-          <div class="msg-card-title">A Deus</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-      </div>
-
-      <!-- Fileira 2 — Pai & Mãe do Noivo (In Memoriam) -->
-      <div class="msg-tree-row">
-        <div class="msg-card" onclick="openMsg('pai_noivo')" tabindex="0" role="button" aria-label="Ao Pai do Noivo">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Ao Pai do Noivo</div>
-          <div class="msg-card-memoriam">✝ In Memoriam</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-        <div class="msg-card" onclick="openMsg('mae_noivo')" tabindex="0" role="button" aria-label="À Mãe do Noivo">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">À Mãe do Noivo</div>
-          <div class="msg-card-memoriam">✝ In Memoriam</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-      </div>
-
-      <!-- Fileira 3 — Pai da Noiva · Mãe da Noiva (In Mem.) · Filhos -->
-      <div class="msg-tree-row">
-        <div class="msg-card" onclick="openMsg('pai_noiva')" tabindex="0" role="button" aria-label="Ao Pai da Noiva">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Ao Pai da Noiva</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-        <div class="msg-card" onclick="openMsg('mae_noiva')" tabindex="0" role="button" aria-label="À Mãe da Noiva">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">À Mãe da Noiva</div>
-          <div class="msg-card-memoriam">✝ In Memoriam</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-        <div class="msg-card" onclick="openMsg('filhos')" tabindex="0" role="button" aria-label="Aos Nossos Filhos">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Aos Nossos Filhos</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-      </div>
-
-      <!-- Fileira 4 — Netos · Irmão · Padrinhos · Convidados -->
-      <div class="msg-tree-row">
-        <div class="msg-card" onclick="openMsg('netos')" tabindex="0" role="button" aria-label="Aos Nossos Netos">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Aos Nossos Netos</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-        <div class="msg-card" onclick="openMsg('irma')" tabindex="0" role="button" aria-label="À Irmão do Noivo e seu Esposo">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Irmão do Noivo</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-        <div class="msg-card" onclick="openMsg('padrinhos')" tabindex="0" role="button" aria-label="Aos Nossos Padrinhos">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Aos Nossos Padrinhos</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-        <div class="msg-card" onclick="openMsg('convidados')" tabindex="0" role="button" aria-label="Aos Nossos Convidados">
-          <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">Aos Nossos Convidados</div>
-          <div class="msg-card-hint">Clique para ler</div>
-        </div>
-      </div>
-
+      <button class="lv-nav" id="lvNext" aria-label="Próxima carta">&#8250;</button>
     </div>
   </div>
 </section>
@@ -1136,23 +1073,97 @@ Que esta noite fique guardada nos corações de todos nós como uma memória bon
 Com gratidão e alegria,`
   }
 };
+/* ── Inline Letter Viewer ── */
+(function(){
+  const keys=['deus','pai_noivo','mae_noivo','pai_noiva','mae_noiva','filhos','netos','irma','padrinhos','convidados'];
+  const labels={
+    deus:'A Deus',
+    pai_noivo:'Pai do Noivo ✝',
+    mae_noivo:'Mãe do Noivo ✝',
+    pai_noiva:'Pai da Noiva',
+    mae_noiva:'Mãe da Noiva ✝',
+    filhos:'Nossos Filhos',
+    netos:'Nossos Netos',
+    irma:'Irmão do Noivo',
+    padrinhos:'Padrinhos',
+    convidados:'Convidados'
+  };
+  let cur=0;
+  const tabsEl=document.getElementById('lvTabs');
+  const paperEl=document.getElementById('lvPaper');
+  const toEl=document.getElementById('lvTo');
+  const bodyEl=document.getElementById('lvBody');
+  const prevBtn=document.getElementById('lvPrev');
+  const nextBtn=document.getElementById('lvNext');
+  if(!tabsEl||!paperEl)return;
+
+  /* Build tabs */
+  tabsEl.innerHTML=keys.map((k,i)=>`<button class="lv-tab${i===0?' active':''}" data-k="${k}" role="tab" aria-selected="${i===0}">${labels[k]}</button>`).join('');
+
+  function show(idx,animate){
+    if(idx<0||idx>=keys.length)return;
+    cur=idx;
+    const key=keys[idx];
+    const lc=window._liveContent||{};
+    const m=_msgs[key];
+    function update(){
+      toEl.textContent=lc['carta_to_'+key]||m.to;
+      bodyEl.textContent=lc['carta_'+key]||m.body;
+    }
+    if(animate){
+      paperEl.classList.add('fading');
+      setTimeout(()=>{update();paperEl.classList.remove('fading');},180);
+    }else{update();}
+    tabsEl.querySelectorAll('.lv-tab').forEach((t,i)=>{
+      t.classList.toggle('active',i===idx);
+      t.setAttribute('aria-selected',i===idx);
+    });
+    const activeTab=tabsEl.querySelectorAll('.lv-tab')[idx];
+    if(activeTab)activeTab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    prevBtn.disabled=idx===0;
+    nextBtn.disabled=idx===keys.length-1;
+  }
+
+  tabsEl.addEventListener('click',e=>{
+    const t=e.target.closest('.lv-tab');
+    if(!t)return;
+    const i=keys.indexOf(t.dataset.k);
+    if(i>=0)show(i,true);
+  });
+  prevBtn.addEventListener('click',()=>show(cur-1,true));
+  nextBtn.addEventListener('click',()=>show(cur+1,true));
+
+  /* keyboard arrow support */
+  document.addEventListener('keydown',e=>{
+    const sec=document.getElementById('mensagem');
+    if(!sec||!sec.contains(document.activeElement))return;
+    if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1,true);}
+    if(e.key==='ArrowRight'){e.preventDefault();show(cur+1,true);}
+  });
+
+  show(0,false);
+
+  /* expose so Firestore content update can refresh current letter */
+  window._lvShow=show;
+  window._lvCur=function(){return cur;};
+})();
+
+/* Legacy openMsg — now navigates the inline viewer */
 function openMsg(key){
-  const lc=window._liveContent||{};
-  const m=_msgs[key];
-  document.getElementById('msgTo').textContent=lc['carta_to_'+key]||m.to;
-  document.getElementById('msgBody').textContent=lc['carta_'+key]||m.body;
-  const modal=document.getElementById('msgModal');
-  modal.classList.add('open');
-  document.body.style.overflow='hidden';
+  const keys=['deus','pai_noivo','mae_noivo','pai_noiva','mae_noiva','filhos','netos','irma','padrinhos','convidados'];
+  const idx=keys.indexOf(key);
+  if(window._lvShow&&idx>=0){
+    window._lvShow(idx,true);
+    document.getElementById('mensagem').scrollIntoView({behavior:'smooth',block:'start'});
+  }
 }
 function closeMsg(){
-  document.getElementById('msgModal').classList.remove('open');
+  /* modal no longer used; kept for safety */
+  const modal=document.getElementById('msgModal');
+  if(modal)modal.classList.remove('open');
   document.body.style.overflow='';
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMsg();});
-document.querySelectorAll('.msg-card').forEach(c=>{
-  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});
-});
 </script>
 
 <!-- ===== ADMIN PANEL (URL hash #admin) ===== -->
@@ -1253,6 +1264,8 @@ if(db){
       window._liveContent[doc.id]=v;
       document.querySelectorAll('[data-content="'+doc.id+'"]').forEach(el=>el.textContent=v);
     });
+    /* refresh current open letter if content loaded */
+    if(window._lvShow)window._lvShow(window._lvCur?window._lvCur():0,false);
   });
   /* ---- Gallery marquee from db ---- */
   db.collection('photos').onSnapshot(snap=>{
