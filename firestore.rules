@@ -25,9 +25,10 @@ service cloud.firestore {
       allow update: if isAdmin();
 
       allow create: if
-        // campos permitidos exatamente
+        // campos obrigatórios presentes
         request.resource.data.keys().hasAll(['name','adults','children','message','createdAt']) &&
-        request.resource.data.keys().hasOnly(['name','adults','children','message','createdAt']) &&
+        // campos permitidos (guestNames é opcional)
+        request.resource.data.keys().hasOnly(['name','adults','children','message','createdAt','guestNames']) &&
         // nome: 2–100 chars
         safeStr(request.resource.data.name, 100) &&
         request.resource.data.name.size() >= 2 &&

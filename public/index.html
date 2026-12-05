@@ -890,6 +890,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
             </div>
           </div>
         </div>
+        <div id="rf-guests"></div>
         <div>
           <label class="rf-label">Mensagem (opcional)</label>
           <textarea class="rf-input" id="rf-msg" placeholder="Deixe um recado para o casal…" rows="3"></textarea>
@@ -1088,11 +1089,37 @@ const assets = {
 
 /* ---- RSVP counters ---- */
 let rAdults=1, rChildren=0;
+function updateGuestFields(){
+  const container=document.getElementById('rf-guests');
+  if(!container)return;
+  const fields=[];
+  // Adult fields: 2nd adult onwards (1st adult = main name field)
+  for(let i=2;i<=rAdults;i++){
+    fields.push({id:`rf-guest-a${i}`,label:`Nome do ${i}º Adulto`});
+  }
+  // Children fields
+  for(let i=1;i<=rChildren;i++){
+    fields.push({id:`rf-guest-c${i}`,label:`Nome da ${i}ª Criança`});
+  }
+  if(fields.length===0){container.innerHTML='';return;}
+  // Keep existing values before re-render
+  const vals={};container.querySelectorAll('input[data-gid]').forEach(el=>{vals[el.dataset.gid]=el.value});
+  container.innerHTML=`<div style="border-top:1px solid rgba(201,168,76,.18);padding-top:1rem;margin-top:-.2rem">
+    <div style="font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-lt);margin-bottom:.8rem">Nome de todos os convidados</div>
+    ${fields.map(f=>`<div style="margin-bottom:.7rem">
+      <label class="rf-label">${f.label}</label>
+      <input class="rf-input" type="text" data-gid="${f.id}" id="${f.id}" placeholder="Nome completo" required style="margin-top:.3rem">
+    </div>`).join('')}
+  </div>`;
+  // Restore values
+  Object.entries(vals).forEach(([gid,v])=>{const el=document.querySelector(`input[data-gid="${gid}"]`);if(el)el.value=v;});
+}
 document.querySelectorAll('.rf-num-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     const t=btn.dataset.t, d=+btn.dataset.d;
     if(t==='adults'){rAdults=Math.max(1,Math.min(30,rAdults+d));document.getElementById('rf-adults-val').textContent=rAdults;}
     else{rChildren=Math.max(0,Math.min(30,rChildren+d));document.getElementById('rf-children-val').textContent=rChildren;}
+    updateGuestFields();
   });
 });
 
@@ -1103,10 +1130,14 @@ if(rsvpForm&&db){
     e.preventDefault();
     const name=document.getElementById('rf-name').value.trim();
     if(!name)return;
+    // Validate all guest name fields
+    const guestInputs=document.querySelectorAll('#rf-guests input[data-gid]');
+    for(const inp of guestInputs){if(!inp.value.trim()){inp.focus();inp.style.borderColor='rgba(201,168,76,.8)';return;}}
+    const guestNames=Array.from(guestInputs).map(inp=>inp.value.trim()).filter(Boolean);
     const btn=document.getElementById('rf-submit');
     btn.disabled=true;btn.textContent='Enviando…';
     try{
-      await db.collection('rsvps').add({name,adults:rAdults,children:rChildren,message:document.getElementById('rf-msg').value.trim(),createdAt:Date.now()});
+      await db.collection('rsvps').add({name,adults:rAdults,children:rChildren,guestNames,message:document.getElementById('rf-msg').value.trim(),createdAt:Date.now()});
       rsvpForm.style.display='none';
       document.getElementById('rf-success').style.display='block';
     }catch(err){btn.disabled=false;btn.textContent='Confirmar Presença';alert('Erro ao enviar. Tente novamente.');}
