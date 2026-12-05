@@ -235,22 +235,26 @@ footer{background:#070F0A;color:var(--sage);padding:4rem max(1.5rem,env(safe-are
 /* MENSAGEM DOS NOIVOS */
 #mensagem{background:linear-gradient(160deg,#FAF7F2 0%,#F4EDD8 55%,#EDE2C5 100%);position:relative}
 /* ── Mensagem – Pine-tree layout ───────────────────────── */
-/* ── Inline Letter Viewer ───────────────────────────────── */
-.lv-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:.7rem;scrollbar-width:none;margin-top:2rem;margin-bottom:1.4rem}
+/* ── Parchment Letter Viewer ─────────────────────────────── */
+#mensagem>.wrap{display:flex;flex-direction:column;align-items:center}
+.lv-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:.7rem;scrollbar-width:none;margin-top:1.6rem;margin-bottom:1.6rem;justify-content:center;flex-wrap:wrap;max-width:min(760px,96vw)}
 .lv-tabs::-webkit-scrollbar{display:none}
-.lv-tab{flex-shrink:0;padding:.42rem .9rem;font-size:.55rem;letter-spacing:.13em;text-transform:uppercase;font-family:var(--font-b);border:1px solid var(--border);background:transparent;color:var(--fg2);cursor:pointer;border-radius:2px;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
-.lv-tab.active,.lv-tab:hover{background:var(--pine);color:var(--cream);border-color:var(--pine)}
-.lv-wrap{display:flex;align-items:center;gap:clamp(.5rem,2vw,1.2rem);margin-bottom:2rem}
-.lv-nav{flex-shrink:0;width:clamp(38px,5vw,50px);height:clamp(38px,5vw,50px);border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--pine);font-size:clamp(1.5rem,2.8vw,2.2rem);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s,border-color .2s;line-height:1;padding-bottom:2px}
-.lv-nav:hover{background:var(--pine);color:var(--cream);border-color:var(--pine)}
-.lv-nav:disabled{opacity:.22;pointer-events:none}
-.lv-paper{flex:1;background:#fff;padding:clamp(1.8rem,4vw,3rem) clamp(1.4rem,4vw,3rem);border-top:3px solid var(--gold);box-shadow:0 6px 40px rgba(45,74,56,.08);min-height:clamp(260px,32vw,380px);transition:opacity .2s;display:flex;flex-direction:column;justify-content:center}
-.lv-paper.fading{opacity:0}
-.lv-to{font-family:var(--font-d);font-size:clamp(1rem,2vw,1.3rem);color:var(--pine-dk);font-style:italic;margin-bottom:1rem}
-.lv-rule{width:36px;height:1px;background:var(--gold);margin:1rem 0}
-.lv-body{font-size:clamp(.82rem,1.5vw,.95rem);line-height:1.9;color:var(--fg);white-space:pre-line}
-.lv-sign{font-family:'Great Vibes',cursive;font-size:clamp(1.3rem,2.5vw,1.8rem);color:var(--pine);margin-top:1rem}
-@media(max-width:480px){.lv-nav{width:34px;height:34px;font-size:1.3rem}}
+.lv-tab{flex-shrink:0;padding:.38rem .85rem;font-size:.53rem;letter-spacing:.12em;text-transform:uppercase;font-family:var(--font-b);border:1px solid rgba(160,100,40,.35);background:rgba(248,237,210,.4);color:#6b4418;cursor:pointer;border-radius:2px;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.lv-tab.active,.lv-tab:hover{background:#7a4420;color:#f8edd2;border-color:#7a4420}
+.lv-wrap{display:flex;align-items:center;gap:clamp(.5rem,2vw,1.1rem);margin-bottom:2rem;width:min(760px,96vw)}
+.lv-nav{flex-shrink:0;width:clamp(36px,4.5vw,46px);height:clamp(36px,4.5vw,46px);border-radius:50%;border:1px solid rgba(120,70,20,.3);background:transparent;color:#7a4420;font-size:clamp(1.4rem,2.6vw,2rem);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s,border-color .2s;line-height:1;padding-bottom:2px}
+.lv-nav:hover{background:#7a4420;color:#f8edd2;border-color:#7a4420}
+.lv-nav:disabled{opacity:.2;pointer-events:none}
+.lv-scroll{flex:1;display:flex;flex-direction:column;min-width:0}
+.lv-roller{height:20px;background:linear-gradient(to bottom,#c48040 0%,#8b4e1e 40%,#6b3610 55%,#8b4e1e 70%,#c48040 100%);border-radius:50%;box-shadow:0 5px 16px rgba(0,0,0,.35),inset 0 1px 3px rgba(255,255,255,.18);position:relative;z-index:3}
+.lv-unroll{transform-origin:top center;overflow:hidden}
+.lv-paper{background:linear-gradient(to right,rgba(80,40,10,.07) 0%,transparent 5%,transparent 95%,rgba(80,40,10,.07) 100%) padding-box,repeating-linear-gradient(0deg,transparent 0px,transparent 28px,rgba(150,110,45,.08) 28px,rgba(150,110,45,.08) 29px) padding-box,linear-gradient(168deg,#f9eeda 0%,#f3e3b6 25%,#ecd79e 50%,#f2e1b4 75%,#f8edd2 100%) padding-box;padding:clamp(2rem,4.5vw,3rem) clamp(1.8rem,4vw,3.2rem);position:relative}
+.lv-paper::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 35% at 25% 25%,rgba(255,220,110,.18),transparent 70%) padding-box,radial-gradient(ellipse 45% 40% at 75% 75%,rgba(170,110,40,.1),transparent 70%) padding-box;pointer-events:none}
+.lv-to{font-family:var(--font-d);font-size:clamp(1rem,2vw,1.25rem);color:#5a2e08;font-style:italic;margin-bottom:1rem;position:relative;z-index:1}
+.lv-rule{width:40px;height:1px;background:linear-gradient(to right,transparent,rgba(140,95,35,.55),transparent);margin:1rem 0;position:relative;z-index:1}
+.lv-body{font-size:clamp(.82rem,1.5vw,.93rem);line-height:1.95;color:#3a2008;white-space:pre-line;position:relative;z-index:1;font-family:var(--font-d)}
+.lv-sign{font-family:'Great Vibes',cursive;font-size:clamp(1.3rem,2.5vw,1.8rem);color:#6b3a10;margin-top:1rem;position:relative;z-index:1}
+@media(max-width:500px){.lv-nav{width:32px;height:32px;font-size:1.3rem}.lv-tabs{flex-wrap:nowrap;justify-content:flex-start}}
 /* Trunk */
 .msg-trunk{width:clamp(18px,3.5vw,28px);height:clamp(26px,5vw,40px);background:linear-gradient(to bottom,var(--pine),var(--pine-dk));border-radius:2px;box-shadow:0 4px 12px rgba(42,63,50,.2)}
 .msg-modal{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:1.5rem}
@@ -784,26 +788,29 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
 
 <section id="mensagem" class="section">
   <div class="wrap">
-    <div class="story-top reveal">
-      <div class="story-left">
-        <span style="font-family:'Great Vibes',cursive;font-size:clamp(2.6rem,5.5vw,5rem);color:var(--gold-dk);display:block;line-height:1.1;margin-bottom:.5rem">Uma mensagem nossa</span>
-        <span class="sec-label">Com amor</span>
-        <h2 class="sec-title">Mensagem dos Noivos</h2>
-        <p style="color:var(--fg2);font-family:var(--font-d);font-style:italic;font-size:1.05rem;margin-top:.8rem">Navegue pelas cartas com as setas ou escolha diretamente acima.</p>
-      </div>
+    <!-- Cabeçalho centralizado -->
+    <div class="reveal" style="text-align:center;margin-bottom:.5rem">
+      <span style="font-family:'Great Vibes',cursive;font-size:clamp(2.8rem,5.5vw,5.2rem);color:var(--gold-dk);display:block;line-height:1.1">Uma mensagem nossa</span>
     </div>
-    <!-- Tab selector -->
+
+    <!-- Seletor de cartas -->
     <div class="lv-tabs" id="lvTabs" role="tablist" aria-label="Selecionar carta"></div>
 
-    <!-- Letter viewer -->
+    <!-- Visualizador pergaminho -->
     <div class="lv-wrap reveal" style="transition-delay:.18s">
       <button class="lv-nav" id="lvPrev" aria-label="Carta anterior">&#8249;</button>
-      <div class="lv-paper" id="lvPaper" role="article">
-        <div class="lv-to" id="lvTo"></div>
-        <div class="lv-rule"></div>
-        <div class="lv-body" id="lvBody"></div>
-        <div class="lv-rule"></div>
-        <div class="lv-sign">Patricia &amp; Herlindo</div>
+      <div class="lv-scroll">
+        <div class="lv-roller"></div>
+        <div class="lv-unroll" id="lvUnroll">
+          <div class="lv-paper" id="lvPaper" role="article">
+            <div class="lv-to" id="lvTo"></div>
+            <div class="lv-rule"></div>
+            <div class="lv-body" id="lvBody"></div>
+            <div class="lv-rule"></div>
+            <div class="lv-sign">Patrícia &amp; Herlindo</div>
+          </div>
+          <div class="lv-roller"></div>
+        </div>
       </div>
       <button class="lv-nav" id="lvNext" aria-label="Próxima carta">&#8250;</button>
     </div>
@@ -1077,7 +1084,7 @@ Que esta noite fique guardada nos corações de todos nós como uma memória bon
 Com gratidão e alegria,`
   }
 };
-/* ── Inline Letter Viewer ── */
+/* ── Parchment Letter Viewer ── */
 (function(){
   const keys=['deus','pai_noivo','mae_noivo','pai_noiva','mae_noiva','filhos','netos','irma','padrinhos','convidados'];
   const labels={
@@ -1088,36 +1095,30 @@ Com gratidão e alegria,`
     mae_noiva:'Mãe da Noiva ✝',
     filhos:'Nossos Filhos',
     netos:'Nossos Netos',
-    irma:'Irmão do Noivo',
+    irma:'Irmã do Noivo',
     padrinhos:'Padrinhos',
     convidados:'Convidados'
   };
   let cur=0;
   const tabsEl=document.getElementById('lvTabs');
-  const paperEl=document.getElementById('lvPaper');
+  const unrollEl=document.getElementById('lvUnroll');
   const toEl=document.getElementById('lvTo');
   const bodyEl=document.getElementById('lvBody');
   const prevBtn=document.getElementById('lvPrev');
   const nextBtn=document.getElementById('lvNext');
-  if(!tabsEl||!paperEl)return;
+  if(!tabsEl||!unrollEl)return;
 
   /* Build tabs */
   tabsEl.innerHTML=keys.map((k,i)=>`<button class="lv-tab${i===0?' active':''}" data-k="${k}" role="tab" aria-selected="${i===0}">${labels[k]}</button>`).join('');
 
-  function show(idx,animate){
-    if(idx<0||idx>=keys.length)return;
-    cur=idx;
-    const key=keys[idx];
+  function update(key){
     const lc=window._liveContent||{};
     const m=_msgs[key];
-    function update(){
-      toEl.textContent=lc['carta_to_'+key]||m.to;
-      bodyEl.textContent=lc['carta_'+key]||m.body;
-    }
-    if(animate){
-      paperEl.classList.add('fading');
-      setTimeout(()=>{update();paperEl.classList.remove('fading');},180);
-    }else{update();}
+    toEl.textContent=lc['carta_to_'+key]||m.to;
+    bodyEl.textContent=lc['carta_'+key]||m.body;
+  }
+
+  function scrollTo(idx){
     tabsEl.querySelectorAll('.lv-tab').forEach((t,i)=>{
       t.classList.toggle('active',i===idx);
       t.setAttribute('aria-selected',i===idx);
@@ -1126,6 +1127,30 @@ Com gratidão e alegria,`
     if(activeTab)activeTab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
     prevBtn.disabled=idx===0;
     nextBtn.disabled=idx===keys.length-1;
+  }
+
+  function show(idx,animate){
+    if(idx<0||idx>=keys.length)return;
+    cur=idx;
+    scrollTo(idx);
+    if(animate){
+      /* Phase 1: roll up (collapse toward top roller) */
+      unrollEl.style.transition='transform 0.28s cubic-bezier(0.55,0,1,0.45)';
+      unrollEl.style.transform='scaleY(0)';
+      setTimeout(()=>{
+        update(keys[idx]);
+        /* Phase 2: instant reset then unroll */
+        unrollEl.style.transition='none';
+        unrollEl.style.transform='scaleY(0)';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          unrollEl.style.transition='transform 0.55s cubic-bezier(0,0.55,0.45,1)';
+          unrollEl.style.transform='scaleY(1)';
+        }));
+      },300);
+    }else{
+      update(keys[idx]);
+      unrollEl.style.transform='scaleY(1)';
+    }
   }
 
   tabsEl.addEventListener('click',e=>{
@@ -1137,7 +1162,6 @@ Com gratidão e alegria,`
   prevBtn.addEventListener('click',()=>show(cur-1,true));
   nextBtn.addEventListener('click',()=>show(cur+1,true));
 
-  /* keyboard arrow support */
   document.addEventListener('keydown',e=>{
     const sec=document.getElementById('mensagem');
     if(!sec||!sec.contains(document.activeElement))return;
@@ -1145,9 +1169,15 @@ Com gratidão e alegria,`
     if(e.key==='ArrowRight'){e.preventDefault();show(cur+1,true);}
   });
 
-  show(0,false);
+  /* Initial unroll on page load */
+  unrollEl.style.transform='scaleY(0)';
+  update(keys[0]);
+  scrollTo(0);
+  setTimeout(()=>{
+    unrollEl.style.transition='transform 0.7s cubic-bezier(0,0.55,0.45,1)';
+    unrollEl.style.transform='scaleY(1)';
+  },400);
 
-  /* expose so Firestore content update can refresh current letter */
   window._lvShow=show;
   window._lvCur=function(){return cur;};
 })();
@@ -1692,7 +1722,7 @@ function loadLetters(){
     {key:'mae_noiva',label:'À Mãe da Noiva',title:'Carta à Mãe da Noiva'},
     {key:'filhos',label:'Aos Nossos Filhos',title:'Carta aos Nossos Filhos'},
     {key:'netos',label:'Aos Nossos Netos',title:'Carta aos Nossos Netos'},
-    {key:'irma',label:'À Irmão do Noivo e seu Esposo',title:'Carta ao Irmão do Noivo e seu Esposo'},
+    {key:'irma',label:'À Irmã do Noivo e seu Esposo',title:'Carta à Irmã do Noivo e seu Esposo'},
     {key:'padrinhos',label:'Aos Nossos Padrinhos',title:'Carta aos Nossos Padrinhos'},
     {key:'convidados',label:'Aos Nossos Convidados',title:'Carta aos Nossos Convidados'},
   ];
