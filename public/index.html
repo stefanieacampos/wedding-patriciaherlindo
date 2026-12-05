@@ -235,19 +235,19 @@ footer{background:#070F0A;color:var(--sage);padding:4rem max(1.5rem,env(safe-are
 .msg-star{line-height:0;margin-bottom:.3rem;animation:starPulse 3.5s ease-in-out infinite}
 @keyframes starPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(201,168,76,.5))}50%{filter:drop-shadow(0 0 18px rgba(201,168,76,.95))}}
 .msg-tree-row{display:flex;justify-content:center;gap:clamp(5px,1.1vw,9px)}
-.msg-card{width:clamp(88px,20vw,148px);box-sizing:border-box;padding:clamp(.85rem,2vw,1.3rem) clamp(.5rem,1.2vw,.9rem) clamp(.7rem,1.6vw,1.1rem);background:#fff;border-top:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;gap:.45rem;text-align:center;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease);box-shadow:0 4px 20px rgba(45,74,56,.07);position:relative}
+.msg-card{width:clamp(108px,24vw,190px);box-sizing:border-box;padding:clamp(1rem,2.2vw,1.5rem) clamp(.6rem,1.3vw,1rem) clamp(.85rem,1.8vw,1.2rem);background:#fff;border-top:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease);box-shadow:0 4px 20px rgba(45,74,56,.07);position:relative}
 .msg-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--pine),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
 .msg-card:hover{transform:translateY(-5px);box-shadow:0 12px 36px rgba(45,74,56,.14)}
 .msg-card:hover::after{transform:scaleX(1)}
-/* Deus — special apex card */
-.msg-card-deus{background:linear-gradient(150deg,var(--pine-dp) 0%,var(--pine) 100%);border-top:4px solid var(--gold);width:clamp(100px,24vw,168px);box-shadow:0 6px 32px rgba(42,63,50,.28)}
+/* Deus — special apex card (mesma largura, visual diferenciado) */
+.msg-card-deus{background:linear-gradient(150deg,var(--pine-dp) 0%,var(--pine) 100%);border-top:4px solid var(--gold);box-shadow:0 6px 32px rgba(42,63,50,.28)}
 .msg-card-deus:hover{box-shadow:0 14px 48px rgba(42,63,50,.4)}
 .msg-card-deus .msg-card-title{color:var(--cream)}
 .msg-card-deus .msg-card-hint{color:rgba(245,240,232,.5)}
 .msg-card-icon{line-height:0}
-.msg-card-title{font-family:var(--font-d);font-size:clamp(.8rem,1.7vw,1.08rem);font-weight:400;color:var(--pine-dk);line-height:1.25}
-.msg-card-hint{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-dk);opacity:.7}
-.msg-card-memoriam{font-size:.5rem;letter-spacing:.08em;color:var(--gold-dk);opacity:.62;font-style:italic;font-family:var(--font-d);line-height:1}
+.msg-card-title{font-family:var(--font-d);font-size:clamp(.72rem,1.5vw,.9rem);font-weight:400;color:var(--pine-dk);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.msg-card-hint{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-dk);opacity:.7;white-space:nowrap}
+.msg-card-memoriam{font-size:.5rem;letter-spacing:.08em;color:var(--gold-dk);opacity:.62;font-style:italic;font-family:var(--font-d);line-height:1;white-space:nowrap}
 /* Trunk */
 .msg-trunk{width:clamp(18px,3.5vw,28px);height:clamp(26px,5vw,40px);background:linear-gradient(to bottom,var(--pine),var(--pine-dk));border-radius:2px;box-shadow:0 4px 12px rgba(42,63,50,.2)}
 .msg-modal{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:1.5rem}
@@ -850,7 +850,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
         </div>
         <div class="msg-card" onclick="openMsg('irma')" tabindex="0" role="button" aria-label="À Irmão do Noivo e seu Esposo">
           <div class="msg-card-icon"><svg width="26" height="20" viewBox="0 0 44 34" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="42" height="32" rx="3"/><path d="M1 6 L22 20 L43 6"/></svg></div>
-          <div class="msg-card-title">À Irmão do Noivo e seu Esposo</div>
+          <div class="msg-card-title">Irmão do Noivo</div>
           <div class="msg-card-hint">Clique para ler</div>
         </div>
         <div class="msg-card" onclick="openMsg('padrinhos')" tabindex="0" role="button" aria-label="Aos Nossos Padrinhos">
