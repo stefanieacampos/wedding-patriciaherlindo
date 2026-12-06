@@ -103,9 +103,8 @@ h1.hero-names span{color:var(--gold-dk);font-family:'Playfair Display',serif;fon
 .story-left .sec-label{color:var(--gold-dk)}
 .story-left .sec-title{color:var(--pine-dk);font-size:clamp(1.6rem,3.6vw,3.2rem)}
 .story-left p{margin-top:1.2rem;font-family:var(--font-d);font-style:italic;font-size:1.2rem;color:var(--fg2);line-height:2}
-.story-stat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.8rem,2vw,1.5rem);background:none;border:none;margin:3rem auto 0;max-width:560px;width:100%}
-.story-stat .stat:first-child{grid-column:1/-1;max-width:calc(50% - clamp(.4rem,1vw,.75rem));justify-self:center;width:100%}
-@media(max-width:700px){.story-stat{max-width:400px;gap:1rem}.story-stat .stat:first-child{max-width:calc(50% - .5rem)}}
+.story-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.8rem,2vw,1.5rem);background:none;border:none;margin:3rem auto 0;max-width:600px;width:100%}
+@media(max-width:700px){.story-stat{grid-template-columns:repeat(3,1fr);gap:.7rem}}
 .stat{background:white;padding:clamp(1rem,2vw,1.8rem) clamp(.8rem,1.5vw,1.2rem);display:flex;flex-direction:column;gap:.4rem;align-items:center;text-align:center;border-top:3px solid var(--gold);box-shadow:0 6px 32px rgba(45,74,56,.1);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
 .stat:hover{transform:translateY(-5px);box-shadow:0 14px 42px rgba(45,74,56,.16)}
 .stat-n{font-family:var(--font-d);font-size:clamp(2rem,3.5vw,3rem);font-weight:300;color:var(--pine-dk);line-height:1}
