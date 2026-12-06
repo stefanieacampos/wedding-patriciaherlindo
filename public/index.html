@@ -77,8 +77,15 @@ h1.hero-names span{color:var(--gold-dk);font-family:'Playfair Display',serif;fon
 .cl{font-size:.5rem;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--pine-dk);opacity:.7}
 .csep{font-family:var(--font-d);font-size:clamp(2rem,4vw,3rem);color:rgba(45,74,56,.35);align-self:center;line-height:1;padding:0}
 .hero-cta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s var(--ease) 1s both;margin-top:0}
-.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(245,240,232,.5);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;z-index:10;animation:fadeIn 1s var(--ease) 2.5s both}
-.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,rgba(201,168,76,.5),transparent);animation:scrollDrop 2s ease-in-out infinite}
+.scroll-hint{position:absolute;bottom:1.6rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.45rem;font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;z-index:10;animation:fadeIn 1s var(--ease) 2.5s both;white-space:nowrap}
+/* Variante escura: fundo escuro (pinho, celebration, hero) → texto creme + linha ouro */
+.scroll-hint{color:var(--gold);font-family:var(--font-b);font-weight:500}
+.scroll-hint .scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollDrop 2s ease-in-out infinite}
+/* Variante clara: seções com fundo claro → texto pinheiro + linha ouro-escuro */
+.scroll-hint.sh-light{color:var(--pine-dk)}
+.scroll-hint.sh-light .scroll-line{background:linear-gradient(to bottom,var(--pine-dk),transparent)}
+/* Mantém classe legada */
+.scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollDrop 2s ease-in-out infinite}
 @keyframes scrollDrop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* SECTIONS */
@@ -704,7 +711,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       </a>
     </div>
   </div>
-  <div class="scroll-hint" style="z-index:5"><span>Rolar</span><div class="scroll-line"></div></div>
+  <div class="scroll-hint"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 
 
@@ -734,6 +741,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       <span class="story-ref">Marcos 10:9</span>
     </div>
   </div>
+  <div class="scroll-hint sh-light"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 <!-- PINE MEANING SECTION -->
 <section id="pinho" style="background:linear-gradient(180deg,#0F1E16 0%,#1A2E22 50%,#0F1E16 100%);padding-block:clamp(4rem,8vw,8rem);position:relative;overflow:hidden">
@@ -803,7 +811,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       <div style="margin-top:1.2rem;font-family:var(--font-b);font-size:.55rem;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:rgba(245,240,232,.45)">Patrícia &amp; Herlindo · Bodas de Pinho</div>
     </div>
   </div>
-  <div style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(245,240,232,.3);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;z-index:10"><span>Rolar</span><div style="width:1px;height:48px;background:linear-gradient(to bottom,rgba(201,168,76,.5),transparent);animation:scrollDrop 2s ease-in-out infinite"></div></div>
+  <div class="scroll-hint"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 
 <section id="celebration" class="section" style="position:relative;overflow:hidden;background-image:url('/images/73b7809eb3cdbe3c9cfd67184827d934.png');background-size:cover;background-position:center;background-repeat:no-repeat">
@@ -826,6 +834,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       </div>
     </div>
   </div>
+  <div class="scroll-hint"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 
 <section id="gallery" class="section" style="padding-bottom:0">
@@ -838,6 +847,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
   <div class="gal-marquee" id="gal-wrap" style="padding-bottom:clamp(2rem,4vw,3.5rem)">
     <div class="gal-track" id="gal"></div>
   </div>
+  <div class="scroll-hint sh-light"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 
 <section id="mensagem" class="section">
@@ -869,6 +879,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       <button class="lv-nav" id="lvNext" aria-label="Próxima carta">&#8250;</button>
     </div>
   </div>
+  <div class="scroll-hint sh-light"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 
 <section id="vakinha" class="section">
@@ -918,6 +929,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       </div>
     </div>
   </div>
+  <div class="scroll-hint sh-light"><span>Rolar</span><div class="scroll-line"></div></div>
 </section>
 
 <section id="rsvp" class="section">
