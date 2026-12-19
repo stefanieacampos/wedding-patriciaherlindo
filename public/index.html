@@ -167,6 +167,16 @@ h1.hero-names span{color:var(--gold-dk);font-family:'Playfair Display',serif;fon
 @keyframes galScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .gal-item{flex-shrink:0;height:clamp(200px,28vw,340px);overflow:hidden;border-radius:3px;background:rgba(42,63,50,.5)}
 .gal-item img{height:100%;width:auto;min-width:160px;max-width:460px;object-fit:cover;display:block;transition:transform .6s ease}
+.gal-item img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:9999;background:rgba(8,14,10,.94);display:none;align-items:center;justify-content:center;padding:3.5rem 3.5rem 4.5rem;opacity:0;transition:opacity .25s}
+.lb.on{display:flex}.lb.show{opacity:1}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;box-shadow:0 20px 80px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+.lb-cap{position:absolute;left:0;right:0;bottom:1.4rem;text-align:center;font-family:var(--font-d);font-style:italic;font-size:1.05rem;color:var(--cream);padding-inline:4rem}
+.lb-cnt{position:absolute;top:1.2rem;left:1.4rem;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.lb-btn{position:absolute;background:none;border:1px solid rgba(201,168,76,.4);color:var(--gold-lt,#E8D08A);width:44px;height:44px;border-radius:50%;font-size:1.6rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.lb-btn:hover{background:rgba(201,168,76,.18)}
+.lb-x{top:1rem;right:1rem}.lb-p{left:1rem;top:50%;transform:translateY(-50%)}.lb-n{right:1rem;top:50%;transform:translateY(-50%)}
+@media(max-width:600px){.lb{padding:3.5rem .6rem 4.5rem}.lb-p,.lb-n{top:auto;bottom:.9rem;transform:none;width:38px;height:38px}.lb-p{left:1rem}.lb-n{right:1rem}.lb-cap{bottom:1.2rem;padding-inline:4rem;font-size:.9rem}}
 .gal-track:hover .gal-item img{transform:scale(1.03)}
 .gal-ph{width:clamp(140px,18vw,220px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1.5rem;text-align:center}
 .gal-ph span{font-family:var(--font-d);font-style:italic;font-size:.8rem;color:rgba(245,240,232,.35)}
@@ -985,6 +995,14 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
   <img src="/images/3e2f5b02207934b390b9746cfb3ede14.png" alt="" aria-hidden="true" style="position:absolute;bottom:0;left:0;width:100%;height:auto;z-index:3;pointer-events:none;display:block">
 </section>
 
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <span class="lb-cnt" id="lbCnt"></span>
+  <button class="lb-btn lb-x" id="lbX" aria-label="Fechar">&times;</button>
+  <button class="lb-btn lb-p" id="lbP" aria-label="Foto anterior">&#8249;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-n" id="lbN" aria-label="Próxima foto">&#8250;</button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
 <footer>
   <img class="ft-mono" src="/images/9e3ef4b00c766e819b4a8fefae5df636.png" alt="Selo PH" style="width:72px;height:72px;object-fit:cover;border-radius:50%;">
   <div class="ft-names">Patricia &amp; Herlindo</div>
@@ -1416,6 +1434,27 @@ if(rsvpForm&&db){
     }catch(err){btn.disabled=false;btn.textContent='Confirmar Presença';alert('Erro ao enviar. Este convite pode já ter sido confirmado.');}
   });
 }
+
+
+/* ---- Galeria: ampliar foto ---- */
+(function(){
+  const lb=document.getElementById('lb'),img=document.getElementById('lbImg'),cap=document.getElementById('lbCap'),cnt=document.getElementById('lbCnt');
+  const track=document.getElementById('gal');
+  if(!lb||!track)return;
+  let list=[],cur=0,tx=null;
+  function collect(){const seen=new Set();list=[];track.querySelectorAll('.gal-item img').forEach(i=>{if(!seen.has(i.src)){seen.add(i.src);list.push({src:i.src,alt:i.alt||''});}});}
+  function show(i){cur=(i+list.length)%list.length;const it=list[cur];img.src=it.src;img.alt=it.alt;cap.textContent=it.alt;cnt.textContent=(cur+1)+' / '+list.length;}
+  function open(src){collect();const i=list.findIndex(x=>x.src===src);if(i<0)return;show(i);lb.classList.add('on');requestAnimationFrame(()=>lb.classList.add('show'));document.body.style.overflow='hidden';}
+  function close(){lb.classList.remove('show');setTimeout(()=>{lb.classList.remove('on');img.src='';},250);document.body.style.overflow='';}
+  track.addEventListener('click',e=>{const t=e.target.closest('.gal-item img');if(t)open(t.src);});
+  document.getElementById('lbX').addEventListener('click',close);
+  document.getElementById('lbP').addEventListener('click',e=>{e.stopPropagation();show(cur-1);});
+  document.getElementById('lbN').addEventListener('click',e=>{e.stopPropagation();show(cur+1);});
+  lb.addEventListener('click',e=>{if(e.target===lb)close();});
+  document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(cur-1);else if(e.key==='ArrowRight')show(cur+1);});
+  lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1));});
+})();
 
 /* ---- Live content from db ---- */
 window._liveContent={};
