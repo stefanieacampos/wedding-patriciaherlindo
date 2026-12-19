@@ -415,6 +415,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
 .adm-badge-y{background:rgba(201,168,76,.12);color:var(--gold-lt);border:1px solid rgba(201,168,76,.22)}
 /* FORM */
 .adm-form{display:flex;flex-direction:column;gap:1rem}
+@media(max-width:700px){#inv-form{grid-template-columns:1fr!important}}
 .adm-label{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);display:block;margin-bottom:.4rem}
 .adm-input{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.16);color:var(--cream);padding:.82rem 1rem;font-size:.88rem;outline:none;box-sizing:border-box;transition:border-color .25s,background .25s;font-family:var(--font-b)}
 .adm-input:focus{border-color:rgba(201,168,76,.5);background:rgba(201,168,76,.03)}
@@ -937,10 +938,19 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       <span class="sec-label">Vem comemorar?</span>
       <h2 class="sec-title">Confirme sua Presença</h2>
       <p>Sua presença é o presente mais especial que poderíamos receber. Confirme e nos ajude a preparar uma festa inesquecível!</p>
-      <form id="rsvpForm" class="rsvp-form" novalidate>
+      <form id="rsvpLookup" class="rsvp-form" novalidate>
+        <div>
+          <label class="rf-label">Seu nome completo</label>
+          <input class="rf-input" type="text" id="rf-lookup-name" placeholder="Digite o nome do seu convite" autocomplete="name" required>
+        </div>
+        <button type="submit" class="btn btn-gold" id="rf-lookup-btn" style="justify-content:center">Buscar meu convite</button>
+        <div id="rf-lookup-msg" style="display:none;font-size:.85rem;color:var(--gold-lt);text-align:center;line-height:1.6"></div>
+      </form>
+      <form id="rsvpForm" class="rsvp-form" novalidate style="display:none">
+        <div id="rf-invite-info" style="text-align:center;font-family:var(--font-d);font-style:italic;font-size:1.15rem;color:var(--cream);line-height:1.6"></div>
         <div>
           <label class="rf-label">Nome completo</label>
-          <input class="rf-input" type="text" id="rf-name" placeholder="Seu nome completo" required>
+          <input class="rf-input" type="text" id="rf-name" readonly required>
         </div>
         <div class="rf-row">
           <div>
@@ -960,14 +970,16 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
             </div>
           </div>
         </div>
+        <div id="rf-limit" style="text-align:center;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-lt)"></div>
         <div id="rf-guests"></div>
         <div>
           <label class="rf-label">Mensagem (opcional)</label>
           <textarea class="rf-input" id="rf-msg" placeholder="Deixe um recado para o casal…" rows="3"></textarea>
         </div>
         <button type="submit" class="btn btn-gold" id="rf-submit" style="justify-content:center">Confirmar Presença</button>
-        <div id="rf-success" class="rf-success" style="display:none">✓ &nbsp;Presença confirmada! Até breve! 🌿</div>
+        <button type="button" id="rf-back" style="background:none;border:none;color:var(--sage-lt);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;font-family:var(--font-b)">← Buscar outro nome</button>
       </form>
+      <div id="rf-success" class="rf-success" style="display:none">✓ &nbsp;Presença confirmada! Até breve! 🌿</div>
     </div>
   </div>
   <img src="/images/3e2f5b02207934b390b9746cfb3ede14.png" alt="" aria-hidden="true" style="position:absolute;bottom:0;left:0;width:100%;height:auto;z-index:3;pointer-events:none;display:block">
@@ -1298,22 +1310,33 @@ const assets = {
   }
 };
 
-/* ---- RSVP counters ---- */
-let rAdults=1, rChildren=0;
+/* ---- RSVP: convites ---- */
+let rAdults=1, rChildren=0, rInvite=null;
+function normName(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function nameSlug(n){return normName(n).replace(/ /g,'-');}
+function rSeats(){return rInvite?rInvite.seats:1;}
+function rClamp(){
+  const seats=rSeats();
+  rAdults=Math.max(1,Math.min(seats,rAdults));
+  rChildren=Math.max(0,Math.min(seats-rAdults,rChildren));
+  document.getElementById('rf-adults-val').textContent=rAdults;
+  document.getElementById('rf-children-val').textContent=rChildren;
+  const lim=document.getElementById('rf-limit');
+  if(lim)lim.textContent=`Confirmados ${rAdults+rChildren} de ${seats} convite${seats>1?'s':''}`;
+}
 function updateGuestFields(){
   const container=document.getElementById('rf-guests');
   if(!container)return;
+  const mains=rInvite?rInvite.names:[];
   const fields=[];
-  // Adult fields: 2nd adult onwards (1st adult = main name field)
+  // Adulto 1 = nome principal do campo acima. Do 2º em diante: 2º nome principal (pré-preenchido) ou campo livre
   for(let i=2;i<=rAdults;i++){
-    fields.push({id:`rf-guest-a${i}`,label:`Nome do ${i}º Adulto`});
+    fields.push({id:`rf-guest-a${i}`,label:`Nome do ${i}º Adulto`,pre:(i===2&&mains[1]&&normName(mains[1])!==normName(document.getElementById('rf-name').value))?mains[1]:''});
   }
-  // Children fields
   for(let i=1;i<=rChildren;i++){
-    fields.push({id:`rf-guest-c${i}`,label:`Nome da ${i}ª Criança`});
+    fields.push({id:`rf-guest-c${i}`,label:`Nome da ${i}ª Criança`,pre:''});
   }
   if(fields.length===0){container.innerHTML='';return;}
-  // Keep existing values before re-render
   const vals={};container.querySelectorAll('input[data-gid]').forEach(el=>{vals[el.dataset.gid]=el.value});
   container.innerHTML=`<div style="border-top:1px solid rgba(201,168,76,.18);padding-top:1rem;margin-top:-.2rem">
     <div style="font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-lt);margin-bottom:.8rem">Nome de todos os convidados</div>
@@ -1322,36 +1345,75 @@ function updateGuestFields(){
       <input class="rf-input" type="text" data-gid="${f.id}" id="${f.id}" placeholder="Nome completo" required style="margin-top:.3rem">
     </div>`).join('')}
   </div>`;
-  // Restore values
-  Object.entries(vals).forEach(([gid,v])=>{const el=document.querySelector(`input[data-gid="${gid}"]`);if(el)el.value=v;});
+  fields.forEach(f=>{const el=document.getElementById(f.id);if(el)el.value=vals[f.id]!==undefined&&vals[f.id]!==''?vals[f.id]:f.pre;});
 }
 document.querySelectorAll('.rf-num-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     const t=btn.dataset.t, d=+btn.dataset.d;
-    if(t==='adults'){rAdults=Math.max(1,Math.min(30,rAdults+d));document.getElementById('rf-adults-val').textContent=rAdults;}
-    else{rChildren=Math.max(0,Math.min(30,rChildren+d));document.getElementById('rf-children-val').textContent=rChildren;}
-    updateGuestFields();
+    if(t==='adults')rAdults+=d;else rChildren+=d;
+    rClamp();updateGuestFields();
   });
 });
 
-/* ---- RSVP form submit ---- */
+/* Busca do convite pelo nome */
+const rsvpLookup=document.getElementById('rsvpLookup');
 const rsvpForm=document.getElementById('rsvpForm');
+if(rsvpLookup&&db){
+  rsvpLookup.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const typed=document.getElementById('rf-lookup-name').value.trim();
+    const msg=document.getElementById('rf-lookup-msg');
+    const btn=document.getElementById('rf-lookup-btn');
+    const slug=nameSlug(typed);
+    msg.style.display='none';
+    if(slug.length<3){msg.textContent='Digite seu nome completo.';msg.style.display='block';return;}
+    btn.disabled=true;btn.textContent='Buscando…';
+    try{
+      const ix=await db.collection('inviteIndex').doc(slug).get();
+      if(!ix.exists){msg.innerHTML='Não encontramos um convite com esse nome.<br>Confira o nome completo ou fale com o casal.';msg.style.display='block';return;}
+      const gid=ix.data().groupId;
+      const inv=await db.collection('invites').doc(gid).get();
+      if(!inv.exists){msg.textContent='Convite indisponível. Fale com o casal.';msg.style.display='block';return;}
+      const d=inv.data();
+      const done=await db.collection('rsvps').doc(gid).get().then(x=>x.exists).catch(()=>false);
+      rInvite={id:gid,names:(d.names||[]).filter(Boolean),seats:Math.max(1,+d.seats||1)};
+      const matched=rInvite.names.find(n=>nameSlug(n)===slug)||typed;
+      // Nome principal do formulário = o que foi digitado; o outro nome principal vira o 2º adulto
+      rInvite.names=[matched].concat(rInvite.names.filter(n=>nameSlug(n)!==slug));
+      document.getElementById('rf-name').value=matched;
+      const nm=rInvite.names.length>1?rInvite.names.join(' e '):rInvite.names[0];
+      document.getElementById('rf-invite-info').innerHTML=`Olá, <strong style="color:var(--gold-lt);font-weight:400">${esc(nm)}</strong>!<br>Seu convite vale para <strong style="color:var(--gold-lt);font-weight:400">${rInvite.seats} pessoa${rInvite.seats>1?'s':''}</strong>.`;
+      rAdults=Math.min(rInvite.names.length,rInvite.seats);rChildren=0;
+      rClamp();updateGuestFields();
+      rsvpLookup.style.display='none';
+      if(done){document.getElementById('rf-success').textContent='✓  Este convite já foi confirmado. Obrigado! 🌿';document.getElementById('rf-success').style.display='block';return;}
+      rsvpForm.style.display='flex';
+    }catch(err){msg.textContent='Erro ao buscar. Tente novamente.';msg.style.display='block';}
+    finally{btn.disabled=false;btn.textContent='Buscar meu convite';}
+  });
+}
+document.getElementById('rf-back')?.addEventListener('click',()=>{
+  rsvpForm.style.display='none';rsvpLookup.style.display='flex';rInvite=null;
+});
+
+/* ---- RSVP form submit ---- */
 if(rsvpForm&&db){
   rsvpForm.addEventListener('submit',async e=>{
     e.preventDefault();
+    if(!rInvite)return;
     const name=document.getElementById('rf-name').value.trim();
     if(!name)return;
-    // Validate all guest name fields
+    if(rAdults+rChildren>rInvite.seats){rClamp();return;}
     const guestInputs=document.querySelectorAll('#rf-guests input[data-gid]');
     for(const inp of guestInputs){if(!inp.value.trim()){inp.focus();inp.style.borderColor='rgba(201,168,76,.8)';return;}}
     const guestNames=Array.from(guestInputs).map(inp=>inp.value.trim()).filter(Boolean);
     const btn=document.getElementById('rf-submit');
     btn.disabled=true;btn.textContent='Enviando…';
     try{
-      await db.collection('rsvps').add({name,adults:rAdults,children:rChildren,guestNames,message:document.getElementById('rf-msg').value.trim(),createdAt:Date.now()});
+      await db.collection('rsvps').doc(rInvite.id).set({name,adults:rAdults,children:rChildren,guestNames,message:document.getElementById('rf-msg').value.trim(),createdAt:Date.now(),inviteId:rInvite.id});
       rsvpForm.style.display='none';
       document.getElementById('rf-success').style.display='block';
-    }catch(err){btn.disabled=false;btn.textContent='Confirmar Presença';alert('Erro ao enviar. Tente novamente.');}
+    }catch(err){btn.disabled=false;btn.textContent='Confirmar Presença';alert('Erro ao enviar. Este convite pode já ter sido confirmado.');}
   });
 }
 
@@ -1457,6 +1519,8 @@ async function showDashboard(){
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx=".8"/><rect x="11" y="2" width="7" height="7" rx=".8"/><rect x="2" y="11" width="7" height="7" rx=".8"/><rect x="11" y="11" width="7" height="7" rx=".8"/></svg>'},
     {id:'guests',label:'Convidados',
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><circle cx="8" cy="6" r="3"/><path d="M2 18c0-3.3 2.7-6 6-6"/><circle cx="14" cy="8" r="2.5"/><path d="M11 18c0-2.8 2.2-5 5-5"/></svg>'},
+    {id:'invites',label:'Convites',
+     icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="1.2"/><path d="M6 9h8M6 12h5"/></svg>'},
     {id:'photos',label:'Galeria',
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="13" rx="1.2"/><circle cx="8" cy="10.5" r="2"/><path d="M13 7.5l3 3-3 3"/></svg>'},
     {id:'letters',label:'Cartas',
@@ -1468,7 +1532,7 @@ async function showDashboard(){
     {id:'users',label:'Usuários',
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 18c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 3l2 2-4 4"/><path d="M15 9V3h-2"/></svg>'},
   ];
-  const pageTitles={overview:'Visão Geral',guests:'Confirmações de Presença',photos:'Galeria de Fotos',letters:'Cartas dos Noivos',content:'Editar Conteúdo',expenses:'Controle de Gastos',users:'Gerenciar Usuários Admin'};
+  const pageTitles={overview:'Visão Geral',guests:'Confirmações de Presença',invites:'Convites e Quantidades',photos:'Galeria de Fotos',letters:'Cartas dos Noivos',content:'Editar Conteúdo',expenses:'Controle de Gastos',users:'Gerenciar Usuários Admin'};
   renderPanel(`<div class="adm-shell">
     <aside class="adm-sidebar">
       <div class="adm-sidebar-brand">
@@ -1500,6 +1564,7 @@ async function showDashboard(){
       <div class="adm-content">
         <div class="adm-pane on" id="pane-overview"></div>
         <div class="adm-pane" id="pane-guests"></div>
+        <div class="adm-pane" id="pane-invites"></div>
         <div class="adm-pane" id="pane-photos"></div>
         <div class="adm-pane" id="pane-letters"></div>
         <div class="adm-pane" id="pane-content"></div>
@@ -1524,7 +1589,7 @@ async function showDashboard(){
       document.getElementById('adm-page-title').textContent=pageTitles[tab]||'';
     });
   });
-  loadOverview();loadGuests();loadPhotos();loadLetters();loadContent();loadExpenses();loadUsers();
+  loadOverview();loadGuests();loadInvites();loadPhotos();loadLetters();loadContent();loadExpenses();loadUsers();
 }
 
 /* ---- TAB: VISÃO GERAL ---- */
@@ -1636,6 +1701,73 @@ function loadGuests(){
       });
     });
   });
+}
+
+/* ---- TAB: CONVITES ---- */
+function loadInvites(){
+  const pane=document.getElementById('pane-invites');
+  if(!db){pane.innerHTML='<p style="color:var(--sage)">Indisponível.</p>';return;}
+  const slugOf=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/ /g,'-');
+  let invites=[],rsvpMap={};
+  function render(){
+    const totalSeats=invites.reduce((a,i)=>a+(+i.seats||0),0);
+    const conf=invites.reduce((a,i)=>{const r=rsvpMap[i.id];return a+(r?(+r.adults||0)+(+r.children||0):0)},0);
+    pane.innerHTML=`
+      <h2 class="adm-title">Convites e Quantidades</h2>
+      <div class="adm-stat-row">
+        <div class="adm-stat"><div class="adm-stat-n">${invites.length}</div><div class="adm-stat-l">Convites</div></div>
+        <div class="adm-stat"><div class="adm-stat-n">${totalSeats}</div><div class="adm-stat-l">Vagas Totais</div></div>
+        <div class="adm-stat"><div class="adm-stat-n">${conf}</div><div class="adm-stat-l">Confirmadas</div></div>
+        <div class="adm-stat"><div class="adm-stat-n">${Math.max(0,totalSeats-conf)}</div><div class="adm-stat-l">Pendentes</div></div>
+      </div>
+      <div class="adm-card">
+        <p style="color:var(--sage);font-size:.8rem;line-height:1.6;margin-bottom:1rem">O convidado digita o nome na página e só pode confirmar até a quantidade abaixo. A quantidade <strong>já inclui</strong> os nomes principais. O 2º nome (marido/esposa) é opcional.</p>
+        <form id="inv-form" style="display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:.7rem;align-items:end">
+          <div><label class="adm-label">Nome principal</label><input class="adm-input" id="inv-n1" placeholder="Ex: Maria Silva" required></div>
+          <div><label class="adm-label">2º nome (opcional)</label><input class="adm-input" id="inv-n2" placeholder="Ex: João Silva"></div>
+          <div><label class="adm-label">Convites</label><input class="adm-input" id="inv-seats" type="number" min="1" max="30" value="2" required></div>
+          <button class="adm-btn adm-btn-gold" type="submit">Adicionar</button>
+        </form>
+        <div id="inv-err" style="color:#e8a0a0;font-size:.78rem;margin-top:.6rem;display:none"></div>
+      </div>
+      ${invites.length===0?'':`<div class="adm-card" style="overflow-x:auto"><table class="adm-table">
+        <thead><tr><th>Nomes</th><th>Convites</th><th>Status</th><th></th></tr></thead>
+        <tbody>${invites.sort((a,b)=>(a.names[0]||'').localeCompare(b.names[0]||'','pt-BR')).map(i=>{const r=rsvpMap[i.id];const n=r?(+r.adults||0)+(+r.children||0):0;return `<tr>
+          <td style="font-weight:500">${esc(i.names.join(' e '))}</td>
+          <td><span class="adm-badge adm-badge-g">${i.seats}</span></td>
+          <td>${r?`<span class="adm-badge adm-badge-y">Confirmou ${n}/${i.seats}</span>`:'<span style="color:var(--sage);font-size:.75rem">Aguardando</span>'}</td>
+          <td><button class="adm-btn adm-btn-sm adm-btn-danger" data-del="${i.id}">✕</button></td></tr>`}).join('')}</tbody></table></div>`}`;
+    const form=pane.querySelector('#inv-form'),err=pane.querySelector('#inv-err');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();err.style.display='none';
+      const names=[pane.querySelector('#inv-n1').value.trim(),pane.querySelector('#inv-n2').value.trim()].filter(Boolean);
+      const seats=Math.max(1,Math.min(30,+pane.querySelector('#inv-seats').value||1));
+      if(seats<names.length){err.textContent='A quantidade de convites deve ser no mínimo o número de nomes principais.';err.style.display='block';return;}
+      const slugs=names.map(slugOf);
+      if(slugs.some(x=>x.length<3)){err.textContent='Nome muito curto.';err.style.display='block';return;}
+      for(const sl of slugs){const ex=await db.collection('inviteIndex').doc(sl).get();if(ex.exists){err.textContent='Já existe um convite com o nome "'+sl.replace(/-/g,' ')+'".';err.style.display='block';return;}}
+      const ref=db.collection('invites').doc();
+      const batch=db.batch();
+      batch.set(ref,{names,seats,createdAt:Date.now()});
+      slugs.forEach(sl=>batch.set(db.collection('inviteIndex').doc(sl),{groupId:ref.id}));
+      await batch.commit();
+    });
+    pane.querySelectorAll('[data-del]').forEach(btn=>{
+      let t=null;
+      btn.addEventListener('click',async()=>{
+        if(btn.dataset.c==='1'){
+          clearTimeout(t);btn.disabled=true;
+          const inv=invites.find(x=>x.id===btn.dataset.del);
+          const batch=db.batch();
+          batch.delete(db.collection('invites').doc(inv.id));
+          inv.names.forEach(n=>batch.delete(db.collection('inviteIndex').doc(slugOf(n))));
+          await batch.commit();
+        }else{btn.dataset.c='1';btn.textContent='✓?';btn.style.background='rgba(201,168,76,.3)';t=setTimeout(()=>{btn.dataset.c='';btn.textContent='✕';btn.style.background='';},2500);}
+      });
+    });
+  }
+  db.collection('invites').onSnapshot(snap=>{invites=snap.docs.map(d=>({id:d.id,names:[],seats:1,...d.data()}));render();});
+  db.collection('rsvps').onSnapshot(snap=>{rsvpMap={};snap.docs.forEach(d=>{const x=d.data();rsvpMap[x.inviteId||d.id]=x;});render();});
 }
 
 /* ---- TAB: FOTOS ---- */
