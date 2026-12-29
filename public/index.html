@@ -426,6 +426,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
 /* FORM */
 .adm-form{display:flex;flex-direction:column;gap:1rem}
 @media(max-width:700px){#inv-form{grid-template-columns:1fr!important}}
+@media(max-width:700px){#fm-form{grid-template-columns:1fr!important}}
 .adm-label{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);display:block;margin-bottom:.4rem}
 .adm-input{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.16);color:var(--cream);padding:.82rem 1rem;font-size:.88rem;outline:none;box-sizing:border-box;transition:border-color .25s,background .25s;font-family:var(--font-b)}
 .adm-input:focus{border-color:rgba(201,168,76,.5);background:rgba(201,168,76,.03)}
@@ -503,6 +504,7 @@ textarea.rf-input{resize:vertical;min-height:80px;font-family:var(--font-d)}
       <li><a href="#story">Nossa História</a></li>
       <li><a href="#celebration">Celebração</a></li>
       <li><a href="#gallery">Galeria</a></li>
+      <li><a href="/familia.html">Padrinhos &amp; Família</a></li>
       <li><a href="#mensagem">Mensagem</a></li>
       <li><a href="#vakinha">Lista de Presentes</a></li>
       <li><a href="#rsvp">Confirme sua Presença</a></li>
@@ -1560,6 +1562,8 @@ async function showDashboard(){
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><circle cx="8" cy="6" r="3"/><path d="M2 18c0-3.3 2.7-6 6-6"/><circle cx="14" cy="8" r="2.5"/><path d="M11 18c0-2.8 2.2-5 5-5"/></svg>'},
     {id:'invites',label:'Convites',
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="1.2"/><path d="M6 9h8M6 12h5"/></svg>'},
+    {id:'family',label:'Padrinhos e Família',
+     icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><circle cx="7" cy="6" r="2.6"/><circle cx="14" cy="7.5" r="2"/><path d="M2 17c0-3 2.2-5 5-5s5 2 5 5"/><path d="M12.5 12.3c2.7-.3 5 1.4 5 4.2"/></svg>'},
     {id:'photos',label:'Galeria',
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="13" rx="1.2"/><circle cx="8" cy="10.5" r="2"/><path d="M13 7.5l3 3-3 3"/></svg>'},
     {id:'letters',label:'Cartas',
@@ -1571,7 +1575,7 @@ async function showDashboard(){
     {id:'users',label:'Usuários',
      icon:'<svg class="adm-nav-icon" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 18c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 3l2 2-4 4"/><path d="M15 9V3h-2"/></svg>'},
   ];
-  const pageTitles={overview:'Visão Geral',guests:'Confirmações de Presença',invites:'Convites e Quantidades',photos:'Galeria de Fotos',letters:'Cartas dos Noivos',content:'Editar Conteúdo',expenses:'Controle de Gastos',users:'Gerenciar Usuários Admin'};
+  const pageTitles={overview:'Visão Geral',guests:'Confirmações de Presença',invites:'Convites e Quantidades',family:'Padrinhos e Família',photos:'Galeria de Fotos',letters:'Cartas dos Noivos',content:'Editar Conteúdo',expenses:'Controle de Gastos',users:'Gerenciar Usuários Admin'};
   renderPanel(`<div class="adm-shell">
     <aside class="adm-sidebar">
       <div class="adm-sidebar-brand">
@@ -1604,6 +1608,7 @@ async function showDashboard(){
         <div class="adm-pane on" id="pane-overview"></div>
         <div class="adm-pane" id="pane-guests"></div>
         <div class="adm-pane" id="pane-invites"></div>
+        <div class="adm-pane" id="pane-family"></div>
         <div class="adm-pane" id="pane-photos"></div>
         <div class="adm-pane" id="pane-letters"></div>
         <div class="adm-pane" id="pane-content"></div>
@@ -1628,7 +1633,7 @@ async function showDashboard(){
       document.getElementById('adm-page-title').textContent=pageTitles[tab]||'';
     });
   });
-  loadOverview();loadGuests();loadInvites();loadPhotos();loadLetters();loadContent();loadExpenses();loadUsers();
+  loadOverview();loadGuests();loadInvites();loadFamily();loadPhotos();loadLetters();loadContent();loadExpenses();loadUsers();
 }
 
 /* ---- TAB: VISÃO GERAL ---- */
@@ -1807,6 +1812,117 @@ function loadInvites(){
   }
   db.collection('invites').onSnapshot(snap=>{invites=snap.docs.map(d=>({id:d.id,names:[],seats:1,...d.data()}));render();});
   db.collection('rsvps').onSnapshot(snap=>{rsvpMap={};snap.docs.forEach(d=>{const x=d.data();rsvpMap[x.inviteId||d.id]=x;});render();});
+}
+
+/* ---- TAB: PADRINHOS E FAMÍLIA ---- */
+function loadFamily(){
+  const pane=document.getElementById('pane-family');
+  if(!db){pane.innerHTML='<p style="color:var(--sage)">Indisponível.</p>';return;}
+  const GROUPS=[
+    {k:'civil',label:'Padrinhos do Civil',hint:'1 casal',ph:'Ex: Maria e João Silva',role:'Padrinhos do Civil'},
+    {k:'cerimonia',label:'Padrinhos da Cerimônia',hint:'4 casais',ph:'Ex: Ana e Carlos Souza',role:'Padrinhos da Cerimônia'},
+    {k:'filhos',label:'Filhos',hint:'cerca de 6',ph:'Nome do filho(a)',role:'Filho(a)'},
+    {k:'netos',label:'Netos',hint:'cerca de 8 a 10',ph:'Nome do neto(a)',role:'Neto(a)'}
+  ];
+  let list=[],cur='civil';
+  function parsePos(pos){const m=String(pos||'').match(/^(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%$/);return m?[+m[1],+m[2]]:[50,50];}
+  const inGroup=k=>list.filter(p=>p.group===k).sort((a,b)=>(a.order||0)-(b.order||0));
+  function render(){
+    const g=GROUPS.find(x=>x.k===cur),items=inGroup(cur);
+    pane.innerHTML=`
+      <h2 class="adm-title">Padrinhos e Família</h2>
+      <p style="color:var(--sage);font-size:.8rem;line-height:1.6;margin-bottom:1rem">Aparecem na página <strong>Padrinhos &amp; Família</strong> do site. Você define quantas pessoas quiser em cada aba. Para casais de padrinhos, use uma foto do casal (nome: "Maria e João") ou cadastre cada um separadamente.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem">${GROUPS.map(x=>`<button class="adm-btn adm-btn-sm ${x.k===cur?'adm-btn-gold':''}" data-g="${x.k}">${x.label} (${inGroup(x.k).length})</button>`).join('')}</div>
+      <div class="adm-card">
+        <div style="font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:.8rem">Adicionar em "${g.label}" · sugestão: ${g.hint}</div>
+        <form id="fm-form" style="display:grid;grid-template-columns:2fr 1.4fr auto auto;gap:.7rem;align-items:end">
+          <div><label class="adm-label">Nome</label><input class="adm-input" id="fm-name" placeholder="${g.ph}" required></div>
+          <div><label class="adm-label">Legenda (opcional)</label><input class="adm-input" id="fm-role" placeholder="${g.role}"></div>
+          <div><label class="adm-label">Foto (opcional)</label><input type="file" id="fm-file" accept="image/*" style="font-size:.7rem;color:var(--sage-lt);max-width:190px"></div>
+          <button class="adm-btn adm-btn-gold" type="submit" id="fm-add">Adicionar</button>
+        </form>
+        <div id="fm-err" style="color:#e8a0a0;font-size:.78rem;margin-top:.6rem;display:none"></div>
+      </div>
+      ${items.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:1rem">${items.map((p,i)=>{
+        const fit=p.fit||'cover',[px,py]=parsePos(p.position);
+        return `<div class="adm-card" style="padding:.75rem">
+          <div style="aspect-ratio:4/5;overflow:hidden;border-radius:6px;margin-bottom:.6rem;background:#0A1510;display:flex;align-items:center;justify-content:center">
+            ${p.url?`<img id="fi-${p.id}" src="${esc(p.url)}" style="width:100%;height:100%;object-fit:${fit};object-position:${px}% ${py}%" alt="">`:`<span style="color:var(--sage);font-size:.7rem">Sem foto</span>`}
+          </div>
+          <input class="adm-input fm-name" data-id="${p.id}" value="${esc(p.name||'')}" placeholder="Nome" style="font-size:.78rem;margin-bottom:.4rem">
+          <input class="adm-input fm-role" data-id="${p.id}" value="${esc(p.role||'')}" placeholder="Legenda (opcional)" style="font-size:.68rem;margin-bottom:.5rem">
+          <label class="adm-btn adm-btn-sm" style="display:block;text-align:center;font-size:.6rem;margin-bottom:.5rem;cursor:pointer">${p.url?'Trocar foto':'Enviar foto'}<input type="file" class="fm-photo" data-id="${p.id}" data-asset="${esc(p.assetId||'')}" accept="image/*" style="display:none"></label>
+          ${p.url?`<div style="display:flex;gap:.3rem;margin-bottom:.6rem">
+            <button class="adm-btn adm-btn-sm fm-fit ${fit==='cover'?'adm-btn-gold':''}" data-id="${p.id}" data-val="cover" style="flex:1;font-size:.58rem">Recortar</button>
+            <button class="adm-btn adm-btn-sm fm-fit ${fit==='contain'?'adm-btn-gold':''}" data-id="${p.id}" data-val="contain" style="flex:1;font-size:.58rem">Ver tudo</button>
+          </div>
+          ${fit==='cover'?`<div style="margin-bottom:.6rem">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem"><span style="font-size:.7rem;color:var(--sage)">↔</span><input type="range" class="fm-sx" data-id="${p.id}" min="0" max="100" value="${px}" style="flex:1;accent-color:var(--gold);height:4px"></div>
+            <div style="display:flex;align-items:center;gap:.5rem"><span style="font-size:.7rem;color:var(--sage)">↕</span><input type="range" class="fm-sy" data-id="${p.id}" min="0" max="100" value="${py}" style="flex:1;accent-color:var(--gold);height:4px"></div>
+          </div>`:''}`:''}
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;gap:.3rem;align-items:center">
+              <button class="adm-btn adm-btn-sm fm-up" data-i="${i}" ${i===0?'disabled style="opacity:.3"':''}>↑</button>
+              <button class="adm-btn adm-btn-sm fm-dn" data-i="${i}" ${i===items.length-1?'disabled style="opacity:.3"':''}>↓</button>
+              <span style="color:var(--sage);font-size:.58rem">${i+1}°</span>
+            </div>
+            <button class="adm-btn adm-btn-sm adm-btn-danger fm-del" data-id="${p.id}">✕</button>
+          </div>
+        </div>`}).join('')}</div>`:'<p style="color:var(--sage);font-size:.82rem;margin-top:1rem">Ninguém cadastrado nesta aba ainda.</p>'}`;
+    bind();
+  }
+  function bind(){
+    pane.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.g;render();}));
+    const form=pane.querySelector('#fm-form'),err=pane.querySelector('#fm-err');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();err.style.display='none';
+      const name=pane.querySelector('#fm-name').value.trim(),role=pane.querySelector('#fm-role').value.trim(),file=pane.querySelector('#fm-file').files[0];
+      if(!name)return;
+      const btn=pane.querySelector('#fm-add');btn.disabled=true;btn.textContent='Salvando…';
+      try{
+        let url='',assetId='';
+        if(file){const r=await assets.upload(file);url=r.url;assetId=r.id;}
+        await db.collection('people').add({group:cur,name,role,url,assetId,fit:'cover',position:'50% 30%',order:Date.now()});
+      }catch(ex){console.error(ex);err.textContent='Erro ao salvar. Tente novamente.';err.style.display='block';btn.disabled=false;btn.textContent='Adicionar';}
+    });
+    const save=(id,data)=>db.collection('people').doc(id).update(data);
+    pane.querySelectorAll('.fm-name').forEach(el=>el.addEventListener('change',()=>{const v=el.value.trim();if(v)save(el.dataset.id,{name:v});}));
+    pane.querySelectorAll('.fm-role').forEach(el=>el.addEventListener('change',()=>save(el.dataset.id,{role:el.value.trim()})));
+    pane.querySelectorAll('.fm-photo').forEach(el=>el.addEventListener('change',async()=>{
+      const f=el.files[0];if(!f)return;
+      el.parentElement.firstChild.textContent='Enviando…';
+      try{const r=await assets.upload(f);await save(el.dataset.id,{url:r.url,assetId:r.id,fit:'cover',position:'50% 30%'});}catch(ex){console.error(ex);}
+    }));
+    pane.querySelectorAll('.fm-fit').forEach(el=>el.addEventListener('click',()=>save(el.dataset.id,{fit:el.dataset.val,position:'50% 30%'})));
+    const sliders=(cls,axis)=>pane.querySelectorAll(cls).forEach(el=>{
+      const id=el.dataset.id;
+      el.addEventListener('input',()=>{const img=document.getElementById('fi-'+id);if(!img)return;const [x,y]=parsePos(img.style.objectPosition.replace(/%/g,'% ').replace(/\s+/g,' ').trim().replace(/% %/,'% '));const n=+el.value;img.style.objectPosition=axis==='x'?`${n}% ${y}%`:`${x}% ${n}%`;});
+      el.addEventListener('change',()=>{
+        const other=pane.querySelector((axis==='x'?'.fm-sy':'.fm-sx')+`[data-id="${id}"]`);
+        const x=axis==='x'?el.value:other.value,y=axis==='y'?el.value:other.value;
+        save(id,{position:`${x}% ${y}%`});
+      });
+    });
+    sliders('.fm-sx','x');sliders('.fm-sy','y');
+    const swap=async(i,j)=>{const it=inGroup(cur);if(!it[i]||!it[j])return;await Promise.all([db.collection('people').doc(it[i].id).update({order:it[j].order}),db.collection('people').doc(it[j].id).update({order:it[i].order})]);};
+    pane.querySelectorAll('.fm-up').forEach(b=>b.addEventListener('click',()=>swap(+b.dataset.i,+b.dataset.i-1)));
+    pane.querySelectorAll('.fm-dn').forEach(b=>b.addEventListener('click',()=>swap(+b.dataset.i,+b.dataset.i+1)));
+    pane.querySelectorAll('.fm-del').forEach(b=>{
+      let t=null;
+      b.addEventListener('click',async()=>{
+        if(b.dataset.c==='1'){clearTimeout(t);b.disabled=true;await db.collection('people').doc(b.dataset.id).delete();}
+        else{b.dataset.c='1';b.textContent='✓?';b.style.background='rgba(201,168,76,.3)';t=setTimeout(()=>{b.dataset.c='';b.textContent='✕';b.style.background='';},2500);}
+      });
+    });
+  }
+  let busy=false;
+  db.collection('people').onSnapshot(snap=>{
+    list=snap.docs.map(d=>({id:d.id,...d.data()}));
+    // não re-renderizar enquanto o usuário digita num campo desta aba
+    const a=document.activeElement;
+    if(a&&pane.contains(a)&&(a.tagName==='INPUT'&&a.type==='text'))return;
+    render();
+  });
 }
 
 /* ---- TAB: FOTOS ---- */

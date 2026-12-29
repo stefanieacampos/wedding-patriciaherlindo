@@ -73,6 +73,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ── /people ──────────────────────────────────────────────────────────────
+    // Padrinhos, filhos e netos exibidos na página Padrinhos & Família
+    match /people/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // ── /expenses ────────────────────────────────────────────────────────────
     // Apenas admin
     match /expenses/{id} {
